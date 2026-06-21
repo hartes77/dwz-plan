@@ -1,102 +1,101 @@
-# dwz_plan — `terraform plan` in linguaggio umano
+# dwz_plan — `terraform plan` in plain English
 
-## Il problema
+`terraform plan` tells you *what HCL changed*. It doesn't answer the two
+questions that actually matter to whoever pays the bill:
 
-`terraform plan` ti sputa 200 righe di HCL. Due domande a cui **non** risponde,
-e che sono le uniche che contano per chi paga:
+1. **What am I about to create — in words?**
+2. **How much does it cost, and how much do I save if I tear it down?**
 
-1. *Cosa sto per creare, in parole?*
-2. *Quanto mi costa — e quanto risparmio se lo spengo?*
+`dwz_plan` turns the plan into exactly that.
 
-## La trasformazione
-
-Prendi questo:
+## Before → after
 
 ```bash
 terraform plan -out plan.bin && terraform show -json plan.bin | python3 dwz_plan.py
 ```
 
-e ottieni questo:
-
 ```
-📋 PIANO
+📋 PLAN
 
-  ✅ CREO
-     • repo GitHub              my-app                     gratis
-     • file nel repo            package.json               gratis
-     • file nel repo            index.js                   gratis
-     • Postgres (Render)        my-app-db                  ~$19/mese (basic_1gb)
-     • web service (Render)     my-app-web                 ~$7/mese (starter)
+  ✅ CREATE
+     • GitHub repo            my-app                     free
+     • file in repo           package.json               free
+     • file in repo           index.js                   free
+     • Postgres (Render)      my-app-db                  ~$19/mo (basic_1gb)
+     • web service (Render)   my-app-web                 ~$7/mo (starter)
 
-  ✏️  MODIFICO    niente
-  🔥 DISTRUGGO   niente
+  ✏️  CHANGE    nothing
+  🔥 DESTROY   nothing
 
   ────────────────────────────────────────────────
-  Costo stimato: ~$26 / mese     Risorse da creare: 5
+  Estimated cost: ~$26 / month     Resources to create: 5
 ```
 
-**Una riga di output vale più di mezza pagina di HCL.**
+One line of output instead of half a page of HCL.
 
-## La frase che chiude il cerchio (teardown)
+## The teardown message
 
-Quando il piano è un `terraform plan -destroy`, il messaggio cambia da "quanto
-costa" a "quanto risparmi" — il punto psicologico del prodotto:
+On a `terraform plan -destroy`, the message flips from "what it costs" to
+"what you save" — the part that lets you switch things off without fear:
 
 ```
-  🔥 DISTRUGGO
-     • Postgres (Render)        my-app-db                  ~$19/mese (basic_1gb)
-     • web service (Render)     my-app-web                 ~$7/mese (starter)
+  🔥 DESTROY
+     • Postgres (Render)      my-app-db                  ~$19/mo (basic_1gb)
+     • web service (Render)   my-app-web                 ~$7/mo (starter)
 
   ────────────────────────────────────────────────
-  💸 Risparmio stimato: ~$26 / mese
-  Puoi spegnere tutto in sicurezza.
+  💸 Estimated savings: ~$26 / month
+  You can tear it all down safely.
 ```
 
-## Inventario — cosa è acceso ORA
+## Inventory — what's running NOW
 
-Legge solo lo stato locale, nessuna credenziale, nessuna chiamata:
+Reads local state only. No credentials, no API calls:
 
 ```bash
 terraform show -json | python3 dwz_plan.py
 ```
 
 ```
-📦 ACCESO ORA
-     • web service (Render)     my-app-web                 ~$7/mese (starter)
-     • Postgres (Render)        my-app-db                  ~$19/mese (basic_1gb)
+📦 RUNNING NOW
+     • web service (Render)   my-app-web                 ~$7/mo (starter)
+     • Postgres (Render)      my-app-db                  ~$19/mo (basic_1gb)
 
   ────────────────────────────────────────────────
-  Ti costa: ~$26 / mese     Risorse accese: 2
-  → `terraform destroy` spegne tutto.
+  Costs you: ~$26 / month     Resources running: 2
+  → `terraform destroy` tears it all down.
 ```
 
-(Se non c'è nulla acceso: `nessuna risorsa accesa. Costo: $0/mese.`)
+(Nothing running? → `nothing running. Cost: $0/month.`)
 
-## Come si usa
+## Usage
 
 ```bash
-# da un piano salvato
+# from a saved plan
 terraform plan -out plan.bin
 terraform show -json plan.bin | python3 dwz_plan.py
 
-# da un file JSON già pronto
+# from a ready-made JSON file
 python3 dwz_plan.py sample-plan.json
 
-# inventario dello stato corrente
+# inventory of the current state
 terraform show -json | python3 dwz_plan.py
 ```
 
-Nessuna dipendenza oltre Python 3. Provalo subito con `sample-plan.json`.
+No dependencies beyond Python 3. Try it right now with `sample-plan.json`.
 
-## Onestà sui numeri
+## Honest about the numbers
 
-I costi sono **stime** da una tabella prezzi interna (piani Render/GitHub noti),
-non un preventivo. Risorse con un piano fuori tabella sono marcate `?` e la stima
-diventa "almeno ~$X". Niente prezzi dinamici, niente multi-cloud: per ora copre
-il blueprint GitHub + Render.
+Costs are **estimates** from a small built-in price table (known Render/GitHub
+plans), not a quote. Resources whose plan isn't in the table are marked `?` and
+the total becomes "at least ~$X". The price table lives at the top of
+`dwz_plan.py` — **PRs to extend it are welcome.**
 
-## Cosa NON è (di proposito)
+## What it isn't (on purpose)
 
-Non è una GUI, un SaaS, una dashboard, un login. È uno script che fa **una cosa
-sola**: rendere un piano Terraform leggibile e costato. Il resto si costruisce
-solo se qualcuno chiede "dove lo scarico?".
+Not a GUI, a SaaS, a dashboard, a login. It does **one thing**: make a Terraform
+plan readable and costed. Today it covers the GitHub + Render blueprint.
+
+## License
+
+[MIT](./LICENSE)
