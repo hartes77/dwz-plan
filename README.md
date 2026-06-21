@@ -8,6 +8,8 @@ questions that actually matter to whoever pays the bill:
 
 `dwz_plan` turns the plan into exactly that.
 
+![dwz_plan output](docs/screenshot.png)
+
 ## Before → after
 
 ```bash

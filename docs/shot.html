@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #0d1117; }
+  .term {
+    font-family: "SF Mono", "Menlo", ui-monospace, monospace;
+    font-size: 21px;
+    line-height: 1.5;
+    color: #c9d1d9;
+    padding: 34px 40px 40px 40px;
+    width: 1060px;
+  }
+  .dots { margin-bottom: 22px; }
+  .dot { display:inline-block; width:13px; height:13px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+  .r{background:#ff5f56} .y{background:#ffbd2e} .g{background:#27c93f}
+  .title { color:#8b949e; margin-left:10px; font-size:15px; vertical-align:middle; }
+  pre { margin: 0; white-space: pre; }
+  .prompt { color:#7ee787; }
+  .cmd { color:#c9d1d9; }
+  .green { color:#56d364; }
+  .red { color:#f85149; }
+  .amber { color:#e3b341; }
+  .dim { color:#8b949e; }
+  .bold { color:#f0f6fc; font-weight:600; }
+  .gap { display:block; height:14px; }
+</style>
+</head>
+<body>
+<div class="term">
+  <div class="dots">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="title">dwz_plan — terraform plan in plain English</span>
+  </div>
+<pre><span class="prompt">$</span> <span class="cmd">terraform show -json plan.bin | dwz_plan</span>
+
+<span class="bold">📋 PLAN</span>
+
+  <span class="green">✅</span> CREATE
+     • GitHub repo            my-app                     free
+     • file in repo           package.json               free
+     • file in repo           index.js                   free
+     • Postgres (Render)      my-app-db                  ~$19/mo (basic_1gb)
+     • web service (Render)   my-app-web                 ~$7/mo (starter)
+
+  ✏️  CHANGE    <span class="dim">nothing</span>
+  <span class="red">🔥</span> DESTROY   <span class="dim">nothing</span>
+
+  ────────────────────────────────────────────────
+  Estimated cost: <span class="amber">~$26 / month</span>     Resources to create: 5
+<span class="gap"></span>
+<span class="prompt">$</span> <span class="cmd">terraform show -json destroy.bin | dwz_plan</span>
+
+<span class="bold">📋 PLAN</span>
+
+  <span class="green">✅</span> CREATE    <span class="dim">nothing</span>
+
+  ✏️  CHANGE    <span class="dim">nothing</span>
+  <span class="red">🔥</span> DESTROY
+     • Postgres (Render)      my-app-db                  ~$19/mo (basic_1gb)
+     • web service (Render)   my-app-web                 ~$7/mo (starter)
+
+  ────────────────────────────────────────────────
+  <span class="green">💸 Estimated savings: ~$26 / month</span>
+  <span class="dim">You can tear it all down safely.</span></pre>
+</div>
+</body>
+</html>
