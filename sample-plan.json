@@ -1,0 +1,36 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.5.7",
+  "resource_changes": [
+    {
+      "address": "github_repository.repo",
+      "type": "github_repository",
+      "name": "repo",
+      "change": { "actions": ["create"], "after": { "name": "my-app", "visibility": "public" } }
+    },
+    {
+      "address": "github_repository_file.package_json",
+      "type": "github_repository_file",
+      "name": "package_json",
+      "change": { "actions": ["create"], "after": { "file": "package.json" } }
+    },
+    {
+      "address": "github_repository_file.index_js",
+      "type": "github_repository_file",
+      "name": "index_js",
+      "change": { "actions": ["create"], "after": { "file": "index.js" } }
+    },
+    {
+      "address": "render_postgres.db",
+      "type": "render_postgres",
+      "name": "db",
+      "change": { "actions": ["create"], "after": { "name": "my-app-db", "plan": "basic_1gb", "region": "frankfurt" } }
+    },
+    {
+      "address": "render_web_service.web",
+      "type": "render_web_service",
+      "name": "web",
+      "change": { "actions": ["create"], "after": { "name": "my-app-web", "plan": "starter", "region": "frankfurt" } }
+    }
+  ]
+}
